@@ -1,0 +1,22 @@
+# node
+node_modules/
+npm-debug.log*
+
+# env
+.env
+
+# os/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# build/coverage
+dist/
+coverage/
+.nyc_output/
+
+# misc
+logs/
+*.log
+*.tmp

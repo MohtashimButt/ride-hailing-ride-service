@@ -1,0 +1,50 @@
+version: '3.9'
+services:
+  ride-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-ride_service}
+    ports:
+      - "5434:5432"
+    volumes:
+      - ride_db_data:/var/lib/postgresql/data
+      - ./src/database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - ride-hailing-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  
+  ride-service:
+    build: .
+    environment:
+      PORT: ${PORT:-4002}
+      DB_HOST: ride-db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-ride_service}
+      USER_SERVICE_URL: ${USER_SERVICE_URL:-http://user-service:3000}
+      USER_SERVICE_VERIFY_PATH: ${USER_SERVICE_VERIFY_PATH:-/auth/verify}
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-*}
+    depends_on:
+      ride-db:
+        condition: service_healthy
+    ports:
+      - "4002:4002"
+    networks:
+      - ride-hailing-net
+
+
+volumes:
+  ride_db_data:
+
+networks:
+  ride-hailing-net:
+    external: true
