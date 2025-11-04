@@ -10,7 +10,18 @@ const captainRoutes = require('./routes/captain');
 
 const app = express();
 app.use(helmet());
-app.use(cors({ origin: config.SECURITY.ALLOWED_ORIGINS.split(','), credentials: true }));
+// In Ride-Service/src/server.js
+
+// Read allowed origins from config.
+// Your config/index.js file already handles defaulting to '*'
+const allowedOrigins = config.SECURITY.ALLOWED_ORIGINS.split(',').map(s => s.trim());
+
+app.use(cors({
+  origin: allowedOrigins, // Pass the array of allowed origins directly
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'X-Requested-With'],
+}));
 app.use(express.json());
 
 app.get('/health', (req, res) => res.json({ success: true, status: 'ok' }));
